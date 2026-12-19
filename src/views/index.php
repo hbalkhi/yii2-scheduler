@@ -44,7 +44,18 @@ $this->params['breadcrumbs'][] = $this->title;
 
                 'name',
                 'description',
-                'schedule',
+                [
+                    'attribute' => 'schedule',
+                    'format' => 'raw',
+                    'value' => static function ($t) {
+                        $description = $t->getScheduleDescription();
+                        $readable = $description === null
+                            ? ''
+                            : Html::tag('span', Html::encode($description)) . '<br>';
+
+                        return $readable . Html::tag('code', Html::encode($t->schedule));
+                    },
+                ],
                 'status'
             ],
         ]); ?>

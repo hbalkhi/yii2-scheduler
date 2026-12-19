@@ -69,6 +69,13 @@ abstract class Task extends Component {
     public int $overdueThreshold = 3600;
 
     /**
+     * Number of days to retain task logs. Set to 0 to keep logs indefinitely.
+     *
+     * @var int
+     */
+    public int $logRetentionDays = 30;
+
+    /**
      * @var null|SchedulerTask
      */
     private SchedulerTask|null $_model;
@@ -106,7 +113,9 @@ abstract class Task extends Component {
      * @return string
      */
     public function getNextRunDate(DateTime|string $currentTime = 'now'): string {
-        return CronExpression::factory($this->schedule)
+        $schedule = $this->getModel()?->schedule ?? $this->schedule;
+
+        return CronExpression::factory($schedule)
             ->getNextRunDate($currentTime)
             ->format('Y-m-d H:i:s');
     }

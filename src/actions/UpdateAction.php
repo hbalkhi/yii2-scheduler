@@ -2,6 +2,7 @@
 
 namespace hbalkhi\scheduler\actions;
 
+use Cron\CronExpression;
 use hbalkhi\scheduler\models\SchedulerLog;
 use hbalkhi\scheduler\models\SchedulerTask;
 use Yii;
@@ -34,8 +35,14 @@ class UpdateAction extends Action {
             throw new HttpException(404, 'The requested page does not exist.');
         }
 
-        if ($model->load($request->post())) {
-            $model->save();
+        $originalSchedule = $model->schedule;
+        if ($model->load($request->post()) && $model->validate()) {
+            if ($originalSchedule !== $model->schedule) {
+                $model->next_run = CronExpression::factory($model->schedule)
+                    ->getNextRunDate()
+                    ->format('Y-m-d H:i:s');
+            }
+            $model->save(false);
         }
 
         $logModel = new SchedulerLog();

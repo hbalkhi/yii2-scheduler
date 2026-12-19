@@ -2,6 +2,7 @@
 
 namespace hbalkhi\scheduler\models\base;
 
+use Cron\CronExpression;
 use Yii;
 use yii\base\InvalidConfigException;
 use yii\data\ActiveDataProvider;
@@ -57,8 +58,20 @@ class SchedulerTask extends ActiveRecord {
             [['status_id', 'active'], 'integer'],
             [['started_at', 'last_run', 'next_run'], 'safe'],
             [['name', 'schedule'], 'string', 'max' => 45],
-            [['name'], 'unique']
+            [['name'], 'unique'],
+            [['schedule'], 'validateSchedule'],
         ];
+    }
+
+    /**
+     * Validate the cron expression used for this task.
+     */
+    public function validateSchedule(string $attribute): void {
+        try {
+            CronExpression::factory($this->$attribute);
+        } catch (\InvalidArgumentException $exception) {
+            $this->addError($attribute, Yii::t('app', 'Please provide a valid cron expression.'));
+        }
     }
 
     /**
