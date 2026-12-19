@@ -112,7 +112,18 @@ class Module extends \yii\base\Module implements BootstrapInterface {
 
         try {
             $task = Yii::createObject($className);
+            if ($task->logRetentionDays < 0) {
+                throw new InvalidConfigException('logRetentionDays must be zero or greater');
+            }
             $task->setModel(SchedulerTask::createTaskModel($task));
+            if ($task->logRetentionDays > 0) {
+                $cutoff = date('Y-m-d H:i:s', time() - $task->logRetentionDays * 86400);
+                SchedulerLog::deleteAll([
+                    'and',
+                    ['scheduler_task_id' => $task->getModel()->id],
+                    ['<', 'started_at', $cutoff],
+                ]);
+            }
         } catch (ReflectionException $e) {
             $task = null;
         }

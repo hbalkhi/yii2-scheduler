@@ -117,6 +117,8 @@ class SchedulerController extends Controller
 }
 ```
 
+On a task's edit page, choose a common interval, daily time, weekday, or day of month to build its schedule. Select **Custom cron expression** to edit the five-field cron expression directly.
+
 ## Creating Tasks
 
 Create task files in your project's `tasks` directory. All task class names must end with `Task`.
@@ -149,6 +151,21 @@ class AlphabetTask extends \hbalkhi\scheduler\Task
 
 The `$schedule` property uses [Cron Expression](http://en.wikipedia.org/wiki/Cron#Examples) syntax. In the example above, the task runs at the start of every hour.
 
+The scheduler list shows a readable description for common schedules alongside the original cron expression. Task logs are retained for 30 days by default. Configure retention per task with `$logRetentionDays`; set it to `0` to keep that task's logs indefinitely. Expired logs are purged when the task is loaded by the scheduler.
+
+```php
+class AlphabetTask extends \hbalkhi\scheduler\Task
+{
+    public string $description = 'Prints the alphabet';
+    public string $schedule = '0 * * * *';
+    public int $logRetentionDays = 7;
+
+    public function run(): void
+    {
+        // ...
+    }
+}
+```
 
 ### Running the tasks
 

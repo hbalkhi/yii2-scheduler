@@ -75,6 +75,56 @@ class SchedulerTask extends base\SchedulerTask {
         return self::$_statuses[$this->status_id] ?? null;
     }
 
+    /**
+     * Return a readable description for common cron expressions.
+     *
+     * @return string|null
+     */
+    public function getScheduleDescription(): ?string {
+        $parts = preg_split('/\s+/', trim($this->schedule));
+        if (count($parts) !== 5) {
+            return null;
+        }
+
+        [$minute, $hour, $dayOfMonth, $month, $dayOfWeek] = $parts;
+
+        if ($minute === '*' && $hour === '*' && $dayOfMonth === '*' && $month === '*' && $dayOfWeek === '*') {
+            return 'Every minute';
+        }
+
+        if (preg_match('/^\*\/(\d+)$/', $minute, $matches)
+            && $hour === '*' && $dayOfMonth === '*' && $month === '*' && $dayOfWeek === '*') {
+            $interval = (int)$matches[1];
+            if ($interval > 0) {
+                return sprintf('Every %d %s', $interval, $interval === 1 ? 'minute' : 'minutes');
+            }
+        }
+
+        if ($minute === '0' && preg_match('/^\*\/(\d+)$/', $hour, $matches)
+            && $dayOfMonth === '*' && $month === '*' && $dayOfWeek === '*') {
+            $interval = (int)$matches[1];
+            if ($interval > 0) {
+                return sprintf('Every %d %s', $interval, $interval === 1 ? 'hour' : 'hours');
+            }
+        }
+
+        if (ctype_digit($minute) && ctype_digit($hour) && $dayOfMonth === '*' && $month === '*' && $dayOfWeek === '*'
+            && (int)$minute < 60 && (int)$hour < 24) {
+            return sprintf('Every day at %02d:%02d', (int)$hour, (int)$minute);
+        }
+
+        if (ctype_digit($minute) && ctype_digit($hour) && $dayOfMonth === '*' && $month === '*'
+            && ctype_digit($dayOfWeek) && (int)$minute < 60 && (int)$hour < 24) {
+            $weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            $day = (int)$dayOfWeek;
+            if ($day >= 0 && $day <= 7) {
+                return sprintf('Every %s at %02d:%02d', $weekdays[$day % 7], (int)$hour, (int)$minute);
+            }
+        }
+
+        return null;
+    }
+
 
     /**
      * Update the status of the task based on various factors.
