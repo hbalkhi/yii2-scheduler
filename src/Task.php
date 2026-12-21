@@ -78,7 +78,7 @@ abstract class Task extends Component {
     /**
      * @var null|SchedulerTask
      */
-    private SchedulerTask|null $_model;
+    private ?SchedulerTask $_model = null;
 
     public function init(): void {
         parent::init();
